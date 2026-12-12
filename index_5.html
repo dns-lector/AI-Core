@@ -1,0 +1,625 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Онлайн-калькулятор обміну гривні на євро та євро на гривню.">
+    <title>Currency Exchange — Обмін валют</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+            min-height: 100vh;
+        }
+
+        .header {
+            width: 100%;
+            padding: 22px 8%;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+        }
+
+        .logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #2457d6;
+            letter-spacing: -1px;
+        }
+
+        .header-label {
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .main {
+            min-height: calc(100vh - 140px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 55px rgba(30, 50, 90, 0.08);
+        }
+
+        .intro {
+            padding: 65px 45px;
+            background: linear-gradient(145deg, #2457d6, #153a9b);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .intro-label {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            margin-bottom: 22px;
+        }
+
+        .intro h1 {
+            font-size: 38px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .intro p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 35px;
+        }
+
+        .rate-card {
+            background: rgba(255,255,255,0.13);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .rate-card span {
+            display: block;
+            font-size: 13px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+
+        .rate-card strong {
+            font-size: 27px;
+        }
+
+        .calculator {
+            padding: 55px 45px;
+        }
+
+        .calculator h2 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #8792a5;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .direction {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .direction button {
+            flex: 1;
+            padding: 14px 8px;
+            border: 1px solid #e1e7f0;
+            background: #ffffff;
+            color: #526078;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .direction button.active {
+            background: #2457d6;
+            border-color: #2457d6;
+            color: white;
+        }
+
+        .direction button:hover:not(.active) {
+            border-color: #2457d6;
+            color: #2457d6;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #dfe5ef;
+            border-radius: 12px;
+            padding: 5px 15px;
+            transition: 0.2s;
+            margin-bottom: 22px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2457d6;
+            box-shadow: 0 0 0 3px rgba(36,87,214,0.1);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 14px 0;
+            font-size: 23px;
+            font-weight: 600;
+            color: #172033;
+            background: transparent;
+            min-width: 0;
+        }
+
+        .currency {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2457d6;
+            white-space: nowrap;
+            padding-left: 10px;
+        }
+
+        .exchange-icon {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0 22px;
+        }
+
+        .exchange-icon span {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #edf2ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2457d6;
+            font-size: 20px;
+        }
+
+        .result-box {
+            background: #f1f5ff;
+            border: 1px solid #e0e9ff;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .result-label {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .result {
+            font-size: 34px;
+            font-weight: 800;
+            color: #2457d6;
+            overflow-wrap: anywhere;
+        }
+
+        .result-currency {
+            font-size: 16px;
+            color: #2457d6;
+            font-weight: 700;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #8792a5;
+            margin-bottom: 25px;
+        }
+
+        .clear-button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            background: #2457d6;
+            color: #ffffff;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .clear-button:hover {
+            background: #1944b3;
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #8792a5;
+            font-size: 13px;
+        }
+
+        @media (max-width: 760px) {
+            .header {
+                padding: 20px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .intro {
+                padding: 35px 25px;
+            }
+
+            .intro h1 {
+                font-size: 29px;
+            }
+
+            .intro p {
+                margin-bottom: 25px;
+            }
+
+            .calculator {
+                padding: 35px 25px;
+            }
+
+            .main {
+                padding: 25px 15px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .direction button {
+                font-size: 12px;
+            }
+
+            .result {
+                font-size: 28px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">Exchange.</div>
+        <div class="header-label">Онлайн-калькулятор валют</div>
+    </header>
+
+    <main class="main">
+
+        <div class="container">
+
+            <section class="intro">
+
+                <div class="intro-label">Currency Exchange</div>
+
+                <h1>Обмін валют швидко та зручно</h1>
+
+                <p>
+                    Розрахуйте суму обміну гривні на євро
+                    або євро на гривню за фіксованим курсом.
+                </p>
+
+                <div class="rate-card">
+                    <span>Поточний курс обміну</span>
+                    <strong>1 EUR = 49.1597 UAH</strong>
+                </div>
+
+            </section>
+
+            <section class="calculator">
+
+                <h2>Калькулятор обміну</h2>
+
+                <p class="subtitle">
+                    Виберіть напрямок та введіть суму
+                </p>
+
+                <label class="field-label">
+                    Напрямок обміну
+                </label>
+
+                <div class="direction">
+
+                    <button
+                        type="button"
+                        id="uahToEur"
+                        class="active"
+                        onclick="setDirection('UAH')">
+                        UAH → EUR
+                    </button>
+
+                    <button
+                        type="button"
+                        id="eurToUah"
+                        onclick="setDirection('EUR')">
+                        EUR → UAH
+                    </button>
+
+                </div>
+
+                <label class="field-label" id="inputLabel">
+                    Сума в гривнях
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="text"
+                        id="amount"
+                        placeholder="0.00"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="handleAmountInput(this)"
+                        onblur="formatInputAmount(this)">
+
+                    <span class="currency" id="inputCurrency">
+                        UAH
+                    </span>
+
+                </div>
+
+                <div class="exchange-icon">
+                    <span>↓</span>
+                </div>
+
+                <div class="result-box">
+
+                    <div class="result-label">
+                        Ви отримаєте
+                    </div>
+
+                    <div>
+                        <span class="result" id="result">0.00</span>
+                        <span class="result-currency" id="resultCurrency">
+                            EUR
+                        </span>
+                    </div>
+
+                </div>
+
+                <div class="details">
+                    <span>Курс обміну:</span>
+                    <strong id="rate">49.1597 UAH / EUR</strong>
+                </div>
+
+                <button
+                    type="button"
+                    class="clear-button"
+                    onclick="clearCalculator()">
+                    Очистити
+                </button>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 Exchange. Онлайн-калькулятор обміну валют.
+    </footer>
+
+    <script>
+
+        // Фіксований курс валют
+        const EXCHANGE_RATE = 49.1597;
+
+        // Поточний напрямок обміну
+        let direction = 'UAH';
+
+
+        // Форматування грошових сум
+        function formatMoney(value) {
+            return value.toFixed(2);
+        }
+
+
+        // Обробка введення суми
+        function handleAmountInput(input) {
+
+            let value = input.value;
+
+            // Дозволяємо тільки цифри та крапку
+            value = value.replace(/[^0-9.]/g, '');
+
+            // Залишаємо тільки першу крапку
+            const parts = value.split('.');
+
+            if (parts.length > 2) {
+                value = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            // Якщо введення починається з крапки,
+            // автоматично додаємо нуль перед нею
+            if (value.startsWith('.')) {
+                value = '0' + value;
+            }
+
+            // Обмежуємо кількість цифр після крапки двома
+            const decimalIndex = value.indexOf('.');
+
+            if (decimalIndex !== -1) {
+                value = value.substring(0, decimalIndex + 3);
+            }
+
+            input.value = value;
+
+            calculate();
+        }
+
+
+        // Форматування суми після виходу з поля
+        function formatInputAmount(input) {
+
+            let value = input.value;
+
+            // Порожнє поле залишаємо порожнім
+            if (value === '') {
+                return;
+            }
+
+            // Якщо сума закінчується крапкою,
+            // додаємо два нулі
+            if (value.endsWith('.')) {
+                value += '00';
+            }
+
+            // Якщо крапки немає, додаємо .00
+            else if (!value.includes('.')) {
+                value += '.00';
+            }
+
+            // Якщо після крапки одна цифра,
+            // додаємо один нуль
+            else {
+                const parts = value.split('.');
+
+                if (parts[1].length === 1) {
+                    value += '0';
+                }
+            }
+
+            input.value = value;
+
+            calculate();
+        }
+
+
+        // Перемикання напрямку обміну
+        function setDirection(value) {
+
+            direction = value;
+
+            const uahButton = document.getElementById('uahToEur');
+            const eurButton = document.getElementById('eurToUah');
+
+            uahButton.classList.toggle('active', value === 'UAH');
+            eurButton.classList.toggle('active', value === 'EUR');
+
+            if (value === 'UAH') {
+
+                document.getElementById('inputLabel').textContent =
+                    'Сума в гривнях';
+
+                document.getElementById('inputCurrency').textContent =
+                    'UAH';
+
+                document.getElementById('resultCurrency').textContent =
+                    'EUR';
+
+            } else {
+
+                document.getElementById('inputLabel').textContent =
+                    'Сума в євро';
+
+                document.getElementById('inputCurrency').textContent =
+                    'EUR';
+
+                document.getElementById('resultCurrency').textContent =
+                    'UAH';
+
+            }
+
+            calculate();
+        }
+
+
+        // Розрахунок суми обміну
+        function calculate() {
+
+            const inputValue = document.getElementById('amount').value;
+
+            const resultElement = document.getElementById('result');
+
+            // Порожнє поле або тільки крапка
+            if (inputValue === '' || inputValue === '.') {
+                resultElement.textContent = '0.00';
+                return;
+            }
+
+            const amount = parseFloat(inputValue);
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                resultElement.textContent = '0.00';
+                return;
+            }
+
+            let result;
+
+            if (direction === 'UAH') {
+
+                // Гривня в євро
+                result = amount / EXCHANGE_RATE;
+
+            } else {
+
+                // Євро в гривню
+                result = amount * EXCHANGE_RATE;
+
+            }
+
+            // Виведення результату з крапкою
+            resultElement.textContent = formatMoney(result);
+        }
+
+
+        // Очищення калькулятора
+        function clearCalculator() {
+
+            document.getElementById('amount').value = '';
+
+            document.getElementById('result').textContent = '0.00';
+
+            document.getElementById('amount').focus();
+
+        }
+
+    </script>
+
+</body>
+</html>
