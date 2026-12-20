@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Онлайн-калькулятор обміну гривні на євро та євро на гривню.">
+
+    <title>Currency Exchange — Обмін валют</title>
+
+    <link
+        rel="icon"
+        type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232457d6'/%3E%3Ctext x='32' y='43' font-size='43' font-family='Arial,sans-serif' font-weight='bold' text-anchor='middle' fill='white'%3E%E2%87%84%3C/text%3E%3C/svg%3E"
+    >
+
+    <style>
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f3f6fb;
+            color: #172033;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            width: 100%;
+            padding: 14px 8%;
+            background: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.04);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: #2457d6;
+            letter-spacing: -1px;
+        }
+
+        .header-label {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .main {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1050px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #ffffff;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 15px 55px rgba(30, 50, 90, 0.08);
+        }
+
+        .intro {
+            padding: 40px 38px;
+            background: linear-gradient(145deg, #2457d6, #153a9b);
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .intro-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            margin-bottom: 14px;
+        }
+
+        .intro h1 {
+            font-size: clamp(26px, 3.4vw, 36px);
+            line-height: 1.15;
+            margin-bottom: 14px;
+        }
+
+        .intro p {
+            font-size: 15px;
+            line-height: 1.55;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 24px;
+        }
+
+        .rate-card {
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+
+        .rate-card span {
+            display: block;
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 6px;
+        }
+
+        .rate-card strong {
+            font-size: clamp(20px, 2.4vw, 26px);
+        }
+
+        .calculator {
+            padding: 36px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .calculator h2 {
+            font-size: 24px;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            color: #8792a5;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .direction {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .direction button {
+            flex: 1;
+            padding: 11px 8px;
+            border: 1px solid #e1e7f0;
+            background: #ffffff;
+            color: #526078;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .direction button.active {
+            background: #2457d6;
+            border-color: #2457d6;
+            color: #ffffff;
+        }
+
+        .direction button:hover:not(.active) {
+            border-color: #2457d6;
+            color: #2457d6;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            border: 1px solid #dfe5ef;
+            border-radius: 12px;
+            padding: 2px 14px;
+            transition: 0.2s;
+            margin-bottom: 12px;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #2457d6;
+            box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.1);
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            border: none;
+            outline: none;
+            padding: 10px 0;
+            font-size: 21px;
+            font-weight: 600;
+            color: #172033;
+            background: transparent;
+            min-width: 0;
+        }
+
+        .currency {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2457d6;
+            white-space: nowrap;
+            padding-left: 10px;
+        }
+
+        .exchange-icon {
+            display: flex;
+            justify-content: center;
+            margin: 2px 0 12px;
+        }
+
+        .exchange-icon span {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #edf2ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #2457d6;
+            font-size: 17px;
+        }
+
+        .results-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 14px;
+            transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .results-row.single {
+            gap: 0;
+        }
+
+        .result-box {
+            flex: 1 1 0;
+            min-width: 0;
+            background: #f1f5ff;
+            border: 1px solid #e0e9ff;
+            border-radius: 14px;
+            padding: 14px;
+        }
+
+        .result-label {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .result {
+            font-size: clamp(20px, 2.6vw, 30px);
+            font-weight: 800;
+            color: #2457d6;
+            overflow-wrap: anywhere;
+            line-height: 1.1;
+        }
+
+        .result-currency {
+            font-size: 13px;
+            color: #2457d6;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .change-box {
+            flex: 0 0 auto;
+            width: 210px;
+            max-width: 210px;
+            min-width: 0;
+            overflow: hidden;
+            background: #f7f9fc;
+            border: 1px solid #e1e7f0;
+            border-radius: 14px;
+            padding: 14px;
+            opacity: 1;
+            transform: scale(1);
+            transition:
+                max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                border-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.25s ease,
+                transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .change-box.is-hidden {
+            max-width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            border-width: 0;
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .change-box-inner {
+            min-width: 182px;
+        }
+
+        .change-label {
+            color: #718096;
+            font-size: 12px;
+            margin-bottom: 8px;
+            white-space: nowrap;
+        }
+
+        .change-result {
+            font-size: clamp(18px, 2.2vw, 24px);
+            font-weight: 800;
+            color: #172033;
+            overflow-wrap: anywhere;
+            line-height: 1.1;
+        }
+
+        .change-currency {
+            font-size: 13px;
+            color: #718096;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .result-value,
+        .change-value {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            min-height: 32px;
+        }
+
+        .details {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+            color: #8792a5;
+            margin-bottom: 16px;
+        }
+
+        .clear-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            background: #2457d6;
+            color: #ffffff;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .clear-button:hover {
+            background: #1944b3;
+            transform: translateY(-1px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 12px 20px;
+            color: #8792a5;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        @media (max-height: 680px) and (min-width: 761px) {
+            .header {
+                padding: 10px 6%;
+            }
+
+            .main {
+                padding: 12px 18px;
+            }
+
+            .container {
+                border-radius: 18px;
+            }
+
+            .intro {
+                padding: 24px 28px;
+            }
+
+            .intro-label {
+                margin-bottom: 8px;
+            }
+
+            .intro h1 {
+                font-size: 26px;
+                margin-bottom: 8px;
+            }
+
+            .intro p {
+                font-size: 14px;
+                line-height: 1.4;
+                margin-bottom: 16px;
+            }
+
+            .rate-card {
+                padding: 12px 14px;
+            }
+
+            .rate-card strong {
+                font-size: 21px;
+            }
+
+            .calculator {
+                padding: 22px 28px;
+            }
+
+            .calculator h2 {
+                font-size: 20px;
+            }
+
+            .subtitle {
+                margin-bottom: 10px;
+            }
+
+            .field-label {
+                margin-bottom: 5px;
+            }
+
+            .direction {
+                margin-bottom: 10px;
+            }
+
+            .direction button {
+                padding: 8px 6px;
+                font-size: 13px;
+            }
+
+            .input-wrapper {
+                margin-bottom: 8px;
+            }
+
+            .input-wrapper input {
+                padding: 7px 0;
+                font-size: 18px;
+            }
+
+            .exchange-icon {
+                margin: 0 0 8px;
+            }
+
+            .exchange-icon span {
+                width: 26px;
+                height: 26px;
+                font-size: 14px;
+            }
+
+            .results-row {
+                margin-bottom: 10px;
+            }
+
+            .result-box,
+            .change-box {
+                padding: 10px 12px;
+            }
+
+            .result-label,
+            .change-label {
+                margin-bottom: 4px;
+            }
+
+            .result-value,
+            .change-value {
+                min-height: 26px;
+            }
+
+            .result {
+                font-size: 22px;
+            }
+
+            .change-result {
+                font-size: 18px;
+            }
+
+            .details {
+                margin-bottom: 10px;
+                font-size: 12px;
+            }
+
+            .clear-button {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .footer {
+                padding: 8px 16px;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .header {
+                padding: 12px 16px;
+            }
+
+            .main {
+                align-items: flex-start;
+                padding: 12px;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                border-radius: 18px;
+            }
+
+            .calculator {
+                order: 1;
+                padding: 20px 18px;
+            }
+
+            .calculator h2 {
+                font-size: 21px;
+            }
+
+            .subtitle {
+                margin-bottom: 14px;
+            }
+
+            .direction {
+                margin-bottom: 14px;
+            }
+
+            .direction button {
+                padding: 10px 8px;
+            }
+
+            .input-wrapper {
+                margin-bottom: 10px;
+            }
+
+            .input-wrapper input {
+                padding: 9px 0;
+                font-size: 20px;
+            }
+
+            .exchange-icon {
+                margin: 0 0 10px;
+            }
+
+            .results-row {
+                flex-direction: column;
+                margin-bottom: 12px;
+            }
+
+            .change-box {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .change-box-inner {
+                min-width: 0;
+            }
+
+            .change-box.is-hidden {
+                max-width: 100%;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+
+            .details {
+                margin-bottom: 12px;
+            }
+
+            .intro {
+                order: 2;
+                padding: 22px 18px;
+                border-top: 1px solid rgba(255, 255, 255, 0.15);
+            }
+
+            .intro-label {
+                margin-bottom: 8px;
+            }
+
+            .intro h1 {
+                font-size: 22px;
+                margin-bottom: 8px;
+            }
+
+            .intro p {
+                font-size: 14px;
+                line-height: 1.45;
+                margin-bottom: 14px;
+            }
+
+            .rate-card {
+                padding: 12px 14px;
+            }
+
+            .rate-card strong {
+                font-size: 20px;
+            }
+
+            .footer {
+                order: 3;
+                padding: 10px 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .direction button {
+                font-size: 12px;
+            }
+
+            .result {
+                font-size: 22px;
+            }
+
+            .change-result {
+                font-size: 20px;
+            }
+
+            .header-label {
+                font-size: 11px;
+            }
+
+            .results-row {
+                gap: 8px;
+            }
+
+            .results-row.single {
+                gap: 0;
+            }
+
+            .result-box,
+            .change-box {
+                padding: 14px 10px;
+            }
+
+            .change-box.is-hidden {
+                padding-left: 0;
+                padding-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <div class="logo">Exchange.</div>
+        <div class="header-label">Онлайн-калькулятор валют</div>
+    </header>
+
+    <main class="main">
+
+        <div class="container">
+
+            <section class="intro">
+
+                <div class="intro-label">Currency Exchange</div>
+
+                <h1>Обмін валют швидко та зручно</h1>
+
+                <p>
+                    Розрахуйте суму обміну гривні на євро
+                    або євро на гривню за фіксованим курсом.
+                </p>
+
+                <div class="rate-card">
+                    <span>Поточний курс обміну</span>
+                    <strong>1 EUR = 49.1597 UAH</strong>
+                </div>
+
+            </section>
+
+            <section class="calculator">
+
+                <h2>Калькулятор обміну</h2>
+
+                <p class="subtitle">
+                    Виберіть напрямок та введіть суму
+                </p>
+
+                <span class="field-label">
+                    Напрямок обміну
+                </span>
+
+                <div class="direction">
+
+                    <button
+                        type="button"
+                        id="uahToEur"
+                        class="active"
+                        onclick="setDirection('UAH')">
+                        UAH → EUR
+                    </button>
+
+                    <button
+                        type="button"
+                        id="eurToUah"
+                        onclick="setDirection('EUR')">
+                        EUR → UAH
+                    </button>
+
+                </div>
+
+                <label class="field-label" for="amount" id="inputLabel">
+                    Сума в гривнях
+                </label>
+
+                <div class="input-wrapper">
+
+                    <input
+                        type="text"
+                        id="amount"
+                        placeholder="0.00"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        oninput="handleAmountInput(this)"
+                        onblur="formatInputAmount(this)">
+
+                    <span class="currency" id="inputCurrency">
+                        UAH
+                    </span>
+
+                </div>
+
+                <div class="exchange-icon">
+                    <span>↓</span>
+                </div>
+
+                <div class="results-row single" id="resultsRow">
+
+                    <div class="result-box">
+
+                        <div class="result-label">
+                            Ви отримаєте
+                        </div>
+
+                        <div class="result-value">
+                            <span class="result" id="result">0.00</span>
+                            <span class="result-currency" id="resultCurrency">EUR</span>
+                        </div>
+
+                    </div>
+
+                    <div class="change-box is-hidden" id="changeBox" aria-hidden="true">
+
+                        <div class="change-box-inner">
+
+                            <div class="change-label">
+                                Решта
+                            </div>
+
+                            <div class="change-value">
+                                <span class="change-result" id="changeResult">0.00</span>
+                                <span class="change-currency">UAH</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="details">
+                    <span>Курс обміну:</span>
+                    <strong id="rate">49.1597 UAH / EUR</strong>
+                </div>
+
+                <button
+                    type="button"
+                    class="clear-button"
+                    onclick="clearCalculator()">
+                    Очистити
+                </button>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+        © 2026 Exchange. Онлайн-калькулятор обміну валют.
+    </footer>
+
+    <script>
+        const EXCHANGE_RATE = 49.1597;
+        let direction = 'UAH';
+
+        function formatMoney(value) {
+            return value.toFixed(2);
+        }
+
+        function updateChangeVisibility(hasChange) {
+            const changeBox = document.getElementById('changeBox');
+            const resultsRow = document.getElementById('resultsRow');
+            const shouldShow = direction === 'UAH' && hasChange;
+
+            changeBox.classList.toggle('is-hidden', !shouldShow);
+            changeBox.setAttribute('aria-hidden', String(!shouldShow));
+            resultsRow.classList.toggle('single', !shouldShow);
+        }
+
+        function handleAmountInput(input) {
+            let value = input.value.replace(/,/g, '.');
+            value = value.replace(/[^0-9.]/g, '');
+
+            const parts = value.split('.');
+            if (parts.length > 2) {
+                value = parts[0] + '.' + parts.slice(1).join('');
+            }
+
+            if (value.startsWith('.')) {
+                value = '0' + value;
+            }
+
+            const decimalIndex = value.indexOf('.');
+            if (decimalIndex !== -1) {
+                value = value.substring(0, decimalIndex + 3);
+            }
+
+            input.value = value;
+            calculate();
+        }
+
+        function formatInputAmount(input) {
+            let value = input.value;
+
+            if (value === '') {
+                return;
+            }
+
+            if (value === '.') {
+                input.value = '';
+                calculate();
+                return;
+            }
+
+            if (value.endsWith('.')) {
+                value += '00';
+            } else if (!value.includes('.')) {
+                value += '.00';
+            } else {
+                const parts = value.split('.');
+                if (parts[1].length === 1) {
+                    value += '0';
+                }
+            }
+
+            input.value = value;
+            calculate();
+        }
+
+        function setDirection(value) {
+            direction = value;
+
+            const uahButton = document.getElementById('uahToEur');
+            const eurButton = document.getElementById('eurToUah');
+
+            uahButton.classList.toggle('active', value === 'UAH');
+            eurButton.classList.toggle('active', value === 'EUR');
+
+            if (value === 'UAH') {
+                document.getElementById('inputLabel').textContent = 'Сума в гривнях';
+                document.getElementById('inputCurrency').textContent = 'UAH';
+                document.getElementById('resultCurrency').textContent = 'EUR';
+                document.getElementById('rate').textContent = '49.1597 UAH / EUR';
+            } else {
+                document.getElementById('inputLabel').textContent = 'Сума в євро';
+                document.getElementById('inputCurrency').textContent = 'EUR';
+                document.getElementById('resultCurrency').textContent = 'UAH';
+                document.getElementById('rate').textContent = '49.1597 UAH / EUR';
+            }
+
+            calculate();
+        }
+
+        function calculate() {
+            const inputValue = document.getElementById('amount').value;
+            const resultElement = document.getElementById('result');
+            const changeElement = document.getElementById('changeResult');
+
+            if (inputValue === '' || inputValue === '.') {
+                resultElement.textContent = '0.00';
+                changeElement.textContent = '0.00';
+                updateChangeVisibility(false);
+                return;
+            }
+
+            const amount = Number(inputValue);
+
+            if (!Number.isFinite(amount) || amount < 0) {
+                resultElement.textContent = '0.00';
+                changeElement.textContent = '0.00';
+                updateChangeVisibility(false);
+                return;
+            }
+
+            let result;
+
+            if (direction === 'UAH') {
+                const inputKopecks = Math.round(amount * 100);
+                const euroCents = Math.floor(
+                    inputKopecks / EXCHANGE_RATE + 0.000000001
+                );
+                result = euroCents / 100;
+
+                const purchaseCostKopecks = euroCents * EXCHANGE_RATE;
+                const remainingKopecks = inputKopecks - purchaseCostKopecks;
+                const changeKopecks = Math.max(
+                    0,
+                    Math.floor(remainingKopecks + 0.000000001)
+                );
+
+                resultElement.textContent = formatMoney(result);
+                changeElement.textContent = formatMoney(changeKopecks / 100);
+                updateChangeVisibility(changeKopecks > 0);
+            } else {
+                result = Math.round(amount * EXCHANGE_RATE * 100) / 100;
+                resultElement.textContent = formatMoney(result);
+                changeElement.textContent = '0.00';
+                updateChangeVisibility(false);
+            }
+        }
+
+        function clearCalculator() {
+            document.getElementById('amount').value = '';
+            document.getElementById('result').textContent = '0.00';
+            document.getElementById('changeResult').textContent = '0.00';
+            updateChangeVisibility(false);
+            document.getElementById('amount').focus();
+        }
+    </script>
+
+</body>
+</html>
